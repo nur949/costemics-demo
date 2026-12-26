@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 96" width="340" height="96" role="img" aria-label="Shohojkena">
+  <g transform="translate(6 12)">
+    <path d="M36 34 C30 22 20 12 11 13 C4 14 3 23 8 29 C14 35 25 36 36 36 Z" fill="#B03A62"/>
+    <path d="M36 39 C28 40 18 45 16 53 C15 59 21 62 26 58 C31 54 35 46 36 41 Z" fill="#E9879F"/>
+    <path d="M36 34 C42 22 52 12 61 13 C68 14 69 23 64 29 C58 35 47 36 36 36 Z" fill="#B03A62"/>
+    <path d="M36 39 C44 40 54 45 56 53 C57 59 51 62 46 58 C41 54 37 46 36 41 Z" fill="#E9879F"/>
+    <circle cx="14" cy="20" r="2.2" fill="#FFFAFB"/>
+    <circle cx="58" cy="20" r="2.2" fill="#FFFAFB"/>
+    <ellipse cx="36" cy="40" rx="2" ry="12" fill="#24181D"/>
+    <path d="M35 28 C33 21 30 17 26 15 M37 28 C39 21 42 17 46 15" stroke="#24181D" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  </g>
+  <text x="88" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="42" font-weight="700" letter-spacing="-0.5" fill="#24181D" textLength="232" lengthAdjust="spacingAndGlyphs">Shohoj<tspan fill="#B03A62">kena</tspan></text>
+  <text x="90" y="80" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" letter-spacing="3.2" fill="#76666C">KOREAN SKINCARE</text>
+</svg>
