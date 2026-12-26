@@ -162,6 +162,33 @@
         '</div>';
       }
     }
+
+    // Filter /shop/index.html when ?q= is present
+    if (window.location.pathname.indexOf('/shop') !== -1) {
+      var params = new URLSearchParams(window.location.search);
+      var sq = (params.get('q') || '').trim().toLowerCase();
+      if (sq) {
+        var grid = document.querySelector('[data-shop-grid], .pgrid, .shop-grid');
+        if (grid) {
+          loadCatalog().then(function (cat) {
+            var hits = cat.filter(function (p) {
+              return (p.name || '').toLowerCase().indexOf(sq) !== -1 || (p.short || '').toLowerCase().indexOf(sq) !== -1;
+            });
+            grid.innerHTML = hits.length
+              ? hits.map(function (p) {
+                  var img = p.image ? (PREFIX + p.image.replace(/^\/+/, '')) : '';
+                  return '<article class="pcard" style="border:1px solid #eee;border-radius:12px;overflow:hidden;background:#fff">' +
+                    '<a href="' + PREFIX + 'product/' + esc(p.slug) + '/index.html" style="display:block;text-decoration:none;color:#111">' +
+                      (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;aspect-ratio:1/1;object-fit:cover">' : '') +
+                      '<div style="padding:12px"><div style="font-size:14px;font-weight:600">' + esc(p.name) + '</div>' +
+                      '<div style="font-size:13px;color:#444;margin-top:4px">' + money(p.price) + '</div></div>' +
+                    '</a></article>';
+                }).join('')
+              : '<div style="padding:24px;text-align:center;color:#666">No products found for "' + esc(sq) + '"</div>';
+          });
+        }
+      }
+    }
   });
 
   var origFetch = window.fetch.bind(window);
