@@ -120,6 +120,50 @@
 
   hydrateEE();
 
+  document.addEventListener('DOMContentLoaded', function () {
+    // Render localStorage cart on /cart/index.html if items exist
+    if (window.location.pathname.indexOf('/cart') !== -1) {
+      var wrap = document.querySelector('#main .wrap');
+      var empty = wrap && wrap.querySelector('.empty-state');
+      var items = readCart();
+      if (wrap && empty && items.length) {
+        var sum = cartSummary(items);
+        var rows = items.map(function (it) {
+          var img = it.image ? (PREFIX + it.image.replace(/^\/+/, '')) : '';
+          return '<div style="display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #eee">' +
+            (img ? '<img src="' + esc(img) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:8px">' : '') +
+            '<div style="flex:1">' +
+              '<a href="' + PREFIX + 'product/' + esc(it.slug) + '/index.html" style="font-weight:600;color:#111;text-decoration:none">' + esc(it.name) + '</a>' +
+              '<div style="font-size:13px;color:#666;margin-top:4px">' + money(it.price) + ' × ' + it.qty + '</div>' +
+            '</div>' +
+            '<div style="font-weight:700">' + money(it.price * it.qty) + '</div>' +
+          '</div>';
+        }).join('');
+        empty.outerHTML = '<div style="background:#fff;border:1px solid #eee;border-radius:14px;padding:20px;margin-top:16px">' +
+          rows +
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:16px;font-size:18px;font-weight:700">' +
+            '<span>Subtotal</span><span>' + sum.total + '</span>' +
+          '</div>' +
+          '<div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap">' +
+            '<a href="' + PREFIX + 'checkout/index.html" style="padding:12px 24px;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-weight:600">Proceed to Checkout</a>' +
+            '<a href="' + PREFIX + 'shop/index.html" style="padding:12px 20px;border-radius:999px;border:1px solid #ddd;color:#111;text-decoration:none;font-weight:600">Continue Shopping</a>' +
+          '</div>' +
+        '</div>';
+      }
+    }
+    // Render cart summary on /checkout/index.html
+    var co = document.getElementById('demo-checkout-summary');
+    if (co) {
+      var cItems = readCart();
+      if (cItems.length) {
+        var cSum = cartSummary(cItems);
+        co.innerHTML = '<div style="padding:12px;background:#fafafa;border-radius:10px;border:1px solid #eee">' +
+          '<strong>' + cSum.count + ' item(s)</strong> — Total: <strong>' + cSum.total + '</strong>' +
+        '</div>';
+      }
+    }
+  });
+
   var origFetch = window.fetch.bind(window);
   window.fetch = function (input, opts) {
     var url = typeof input === 'string' ? input : (input && input.url) || '';
