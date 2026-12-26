@@ -187,24 +187,91 @@
       return jsonResponse({ count: sum.count, total: sum.total, lines: sum.lines });
     }
 
+    if (url.indexOf('/reels/') !== -1 && url.indexOf('/quick') !== -1) {
+      var trigger = document.querySelector('[data-quick="' + url.replace(/^.*?(?=\.?\/?reels\/)/, '') + '"]') ||
+                    document.querySelector('[data-quick$="' + url.slice(url.indexOf('/reels/')) + '"]');
+      var card = trigger ? trigger.closest('.hreel, article, .reel-card') : null;
+      var vidEl = card ? card.querySelector('video') : null;
+      var vidSrc = vidEl ? (vidEl.getAttribute('src') || (vidEl.querySelector('source') && vidEl.querySelector('source').getAttribute('src')) || '') : '';
+      var linkEl = card ? card.querySelector('a[href*="/product/"]') : null;
+      var href = linkEl ? linkEl.getAttribute('href') : (PREFIX + 'shop/index.html');
+      var slugMatch = href.match(/\/product\/([^/?#]+)/);
+      var slug = slugMatch ? slugMatch[1] : '';
+      return loadCatalog().then(function (cat) {
+        var prod = cat.find(function (p) { return p.slug === slug; }) || {};
+        var name = prod.name || (card && card.querySelector('.hreel-name') && card.querySelector('.hreel-name').textContent.trim()) || 'Skincare Product';
+        var img = prod.image ? (PREFIX + prod.image.replace(/^\/+/, '')) : '';
+        var pid = prod.id || 1;
+        var mediaHtml = vidSrc
+          ? '<video src="' + esc(vidSrc) + '" controls autoplay muted loop playsinline style="width:100%;max-height:420px;border-radius:12px;background:#000;object-fit:cover"></video>'
+          : (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;max-height:380px;object-fit:cover;border-radius:12px">' : '');
+        var html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;align-items:center;padding:8px">' +
+          '<div>' + mediaHtml + '</div>' +
+          '<div>' +
+            '<div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#777;margin-bottom:6px">Featured Reel</div>' +
+            '<h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#111">' + esc(name) + '</h3>' +
+            (prod.price ? '<div style="font-size:18px;font-weight:700;color:#111;margin-bottom:12px">' + money(prod.price) + (prod.old_price ? ' <del style="font-size:14px;color:#999;font-weight:400">' + money(prod.old_price) + '</del>' : '') + '</div>' : '') +
+            (prod.short ? '<p style="font-size:14px;line-height:1.5;color:#555;margin:0 0 16px">' + esc(prod.short) + '</p>' : '') +
+            '<form data-add-to-cart style="display:flex;gap:10px;flex-wrap:wrap">' +
+              '<input type="hidden" name="product_id" value="' + esc(pid) + '">' +
+              '<input type="hidden" name="qty" value="1">' +
+              '<button type="submit" style="padding:11px 22px;border-radius:999px;background:#111;color:#fff;border:none;font-weight:600;cursor:pointer">Add to Cart</button>' +
+              '<a href="' + esc(href) + '" style="padding:11px 18px;border-radius:999px;border:1px solid #ddd;color:#111;text-decoration:none;font-weight:600">View Product</a>' +
+            '</form>' +
+          '</div>' +
+        '</div>';
+        return Promise.resolve(new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } }));
+      });
+    }
+
+    if (url.indexOf('/product/') !== -1 && url.indexOf('/quick') !== -1) {
+      var pm = url.match(/\/product\/([^/?#]+)\/quick/);
+      var pslug = pm ? pm[1] : '';
+      return loadCatalog().then(function (cat) {
+        var prod = cat.find(function (p) { return p.slug === pslug; }) || cat[0] || {};
+        var img = prod.image ? (PREFIX + prod.image.replace(/^\/+/, '')) : '';
+        var html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;align-items:center;padding:8px">' +
+          '<div>' + (img ? '<img src="' + esc(img) + '" alt="" style="width:100%;max-height:360px;object-fit:cover;border-radius:12px">' : '') + '</div>' +
+          '<div>' +
+            '<h3 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#111">' + esc(prod.name || 'Product') + '</h3>' +
+            (prod.price ? '<div style="font-size:18px;font-weight:700;color:#111;margin-bottom:12px">' + money(prod.price) + (prod.old_price ? ' <del style="font-size:14px;color:#999;font-weight:400">' + money(prod.old_price) + '</del>' : '') + '</div>' : '') +
+            (prod.short ? '<p style="font-size:14px;line-height:1.5;color:#555;margin:0 0 16px">' + esc(prod.short) + '</p>' : '') +
+            '<form data-add-to-cart style="display:flex;gap:10px;flex-wrap:wrap">' +
+              '<input type="hidden" name="product_id" value="' + esc(prod.id || 1) + '">' +
+              '<input type="hidden" name="qty" value="1">' +
+              '<button type="submit" style="padding:11px 22px;border-radius:999px;background:#111;color:#fff;border:none;font-weight:600;cursor:pointer">Add to Cart</button>' +
+              '<a href="' + PREFIX + 'product/' + esc(prod.slug) + '/index.html" style="padding:11px 18px;border-radius:999px;border:1px solid #ddd;color:#111;text-decoration:none;font-weight:600">View Product</a>' +
+            '</form>' +
+          '</div>' +
+        '</div>';
+        return Promise.resolve(new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } }));
+      });
+    }
+
     if (url.indexOf('/search/suggest') !== -1) {
       var qMatch = url.match(/[?&]q=([^&]+)/);
       var term = qMatch ? decodeURIComponent(qMatch[1].replace(/\+/g, ' ')).toLowerCase().trim() : '';
       return loadCatalog().then(function (cat) {
-        var hits = cat.filter(function (p) {
+        var allHits = cat.filter(function (p) {
           return (p.name || '').toLowerCase().indexOf(term) !== -1 || (p.short || '').toLowerCase().indexOf(term) !== -1;
-        }).slice(0, 8);
-        var html = hits.length
-          ? hits.map(function (p) {
-              var img = p.image ? (PREFIX + p.image.replace(/^\/+/, '')) : '';
-              return '<a href="' + PREFIX + 'product/' + esc(p.slug) + '/index.html" style="display:flex;align-items:center;gap:10px;padding:8px 12px;text-decoration:none;color:#111;border-bottom:1px solid #f0f0f0">' +
-                (img ? '<img src="' + esc(img) + '" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px">' : '') +
-                '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.name) + '</div>' +
-                '<div style="font-size:12px;color:#666">' + money(p.price) + '</div></div>' +
-              '</a>';
-            }).join('')
-          : '<div style="padding:14px;text-align:center;color:#777;font-size:13px">No products found for "' + esc(term) + '"</div>';
-        return jsonResponse({ html: html, count: hits.length });
+        });
+        var products = allHits.slice(0, 6).map(function (p) {
+          return {
+            name: p.name,
+            url: PREFIX + 'product/' + p.slug + '/index.html',
+            image: p.image ? (PREFIX + p.image.replace(/^\/+/, '')) : '',
+            category: p.brand || p.category || 'Skincare',
+            price: money(p.price),
+            old_price: p.old_price ? money(p.old_price) : null,
+            in_stock: true
+          };
+        });
+        return jsonResponse({
+          products: products,
+          collections: [],
+          total: allHits.length,
+          all: PREFIX + 'shop/index.html?q=' + encodeURIComponent(term)
+        });
       });
     }
 
